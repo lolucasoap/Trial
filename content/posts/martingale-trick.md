@@ -3,7 +3,7 @@ title: "Martingales"
 date: 2026-11-01
 draft: false
 description: 
-tags: ["research"]
+tags: 
 ---
 
 ## Little trick with martingales

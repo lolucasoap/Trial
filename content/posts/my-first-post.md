@@ -10,7 +10,7 @@ Hi guys I am Lucas. Having studied college maths in Oxford for over 2 years now,
 It is 2026 today, and blog writing has become quite an ancient thing. Yet, I still believe in blog writing. If you know me, I probably am not the most expressive/confident person you have ever seen, and I would like to take this opportunity to explore myself, and share some interesting maths/things I have been doing. 
 
 ## Maths
-Maths in 2026 is a great year, or a horrifying year, depending on how you see it. Many junior mathematicians saw theie dreams crushed by AI, while countably infinitely many possibilities have opened up for the Mathematics world. Arguably, more advancements have been made in the past 2-3 months than the 100 years before that. So, what is still our place in society? 
+Maths in 2026 is a great year, or a horrifying year, depending on how you see it. Many junior mathematicians saw theie dreams crushed by AI, while infinitely many possibilities have opened up for the Mathematics world. Arguably, more advancements have been made in the past 2-3 months than the 100 years before that. So, what is still our place in society? 
 
 Just like many of my peers, I have had numerous sleepless nights thinking of my role in future. Just like in the old times, when a new piece of technology is developed, some industries may either be transformed to a form unrecognizable from the present, or simply wiped out. However, mathematicians have not lost hope, and I still see value in understanding and teaching new mathematics to future generation. If you haven't already, check out Numberphile's interview with Terence Tao, or 3b1b's take on AI in maths, both found on Youtube. 
 
