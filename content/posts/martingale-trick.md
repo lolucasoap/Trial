@@ -1,6 +1,6 @@
 ---
 title: "Martingales"
-date: 2026-11-01
+date: 2026-12-06
 draft: false
 description: 
 tags: 

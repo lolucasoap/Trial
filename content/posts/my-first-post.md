@@ -1,5 +1,5 @@
 ---
-date: '2026-03-18T19:52:35Z'
+date: '2026-12-06'
 draft: false
 title: 'My First Post'
 ---
