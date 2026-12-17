@@ -19,6 +19,13 @@ Let's stop at the moment we get 10 heads in a row. At this point, the player who
 
 Here is where the power of martingale kicks in: the optional stopping time theorem for martingales let us know that the average outcome of our zero-sum game at our stopping time will just be 0. Thus, the average number of days it take will just be 2046.
 
+In fact, we can generalize this to any sequence of coin tosses. Using the same strategy, each new player bets on the first letter of the sequence, then moves to the next letter after each win. When the full sequence first appears, we only have to identify the players who are still in the game.
+
+For example, suppose our target is HTHTHTHTHT. The first player to complete the sequence has won 10 bets. Four other players are still in the game, with 8, 6, 4, and 2 wins, as their sequences: HTHTHTHT, HTHTHT, HTHT, HT, are all beginnings of the target. The casino thus owes 2¹⁰ + 2⁸ + 2⁶ + 2⁴ + 2² = 1364 dollars. Since one dollar comes in per toss, the same martingale argument gives an average waiting time of 1364 tosses.
+
+You can try it out yourself too! I have made a coin toss simulation below where you can Monte-Carlo simulate the expected number of dollars it takes. You can type in the sequence you want to achieve, and the number of simulations to be run.
+
 ## More on martingales processes
 The above is an application of martingales, which can be used in almost any stopping-time problems. In reality, we don't just work with these discrete-time martingales, which evolve at separated times. Continuous-time martingales, which evolve at every instant, are the backbones behind stochastic calculus, as they are used to build stochastic integrals. Oxford also offers a course on it, and I am planning to write a refined summary of the notes in the future.
 
+{{< coin-toss-simulator >}}
