@@ -3,6 +3,10 @@ locale: en-us
 title: Lucas Yeung's Blog
 theme: ["PaperMod"]
 
+params:
+  ShowBreadCrumbs: true
+  disableSpecial1stPost: true
+
 caches:
   images:
     dir: :cacheDir/images
