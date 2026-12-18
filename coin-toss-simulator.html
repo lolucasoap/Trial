@@ -1,0 +1,368 @@
+{{- $id := printf "coin-toss-simulator-%d" .Ordinal -}}
+<details class="coin-simulator" id="{{ $id }}">
+    <summary>Try the coin-toss simulation</summary>
+    <div class="coin-simulator-body">
+        <p>Each trial flips a fair coin until your sequence appears in consecutive tosses. The simulator averages the number of tosses across trials.</p>
+        <form hidden>
+            <div class="coin-simulator-fields">
+                <label>
+                    Toss sequence
+                    <input name="sequence" type="text" value="HHHHHHHHHH" required autocomplete="off"
+                           autocapitalize="characters" spellcheck="false" aria-describedby="{{ $id }}-sequence-help">
+                    <small id="{{ $id }}-sequence-help">1–16 letters. H for heads, T for tails.</small>
+                </label>
+                <label>
+                    Number of simulations
+                    <input name="trials" type="number" value="10000" min="1" max="100000" step="1" required>
+                    <small>1–100,000 trials</small>
+                </label>
+            </div>
+            <div class="coin-simulator-actions">
+                <button type="submit">Run simulation</button>
+                <button type="button" data-stop hidden>Stop</button>
+                <progress value="0" max="10000" aria-label="Simulations completed" hidden></progress>
+            </div>
+            <div class="coin-simulator-results" aria-live="polite" aria-atomic="true">
+                <p>Simulated average <strong><span data-mean>—</span> <small>tosses</small></strong></p>
+                <p>Exact expected value <strong><span data-exact>2,046</span> <small>tosses</small></strong></p>
+                <small class="coin-simulator-status" data-status hidden></small>
+            </div>
+            <figure class="coin-histogram" data-histogram hidden>
+                <figcaption>Distribution of toss counts</figcaption>
+                <small>Simulations</small>
+                <div class="coin-histogram-grid">
+                    <div class="coin-histogram-counts" data-count-axis aria-hidden="true"></div>
+                    <div class="coin-histogram-bars" data-bars role="group" aria-label="Toss count ranges"></div>
+                    <div class="coin-histogram-tosses" data-toss-axis aria-hidden="true"></div>
+                    <small class="coin-histogram-axis-label">Tosses until first match</small>
+                </div>
+                <small class="coin-histogram-detail" data-bin-detail aria-live="polite"></small>
+                <small class="coin-histogram-note" data-histogram-note hidden></small>
+            </figure>
+        </form>
+        <noscript><p>Enable JavaScript to run the simulation.</p></noscript>
+    </div>
+</details>
+
+<style>
+.post-content .coin-simulator {
+    margin-block: 2rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--entry);
+    color: var(--primary);
+}
+.coin-simulator summary {
+    padding: .85rem 1.15rem;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.coin-simulator[open] summary { border-bottom: 1px solid var(--border); }
+.coin-simulator-body { padding: 1rem 1.15rem 1.15rem; }
+.coin-simulator-body > p { margin: 0 0 1rem; font-size: .9rem; }
+.coin-simulator-fields, .coin-simulator-results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .85rem;
+}
+.coin-simulator label { display: grid; align-content: start; gap: .25rem; font-size: .85rem; font-weight: 650; }
+.coin-simulator small { color: var(--secondary); font-size: .75rem; font-weight: 400; }
+.coin-simulator input {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--secondary);
+    border-radius: 7px;
+    padding: .35rem .55rem;
+    background: var(--theme);
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 400;
+}
+.coin-simulator input[name="sequence"] { font-family: ui-monospace, monospace; letter-spacing: .05em; }
+.coin-simulator-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-block: 1rem; }
+.coin-simulator-actions button {
+    min-height: 44px;
+    border: 1px solid var(--primary);
+    border-radius: 7px;
+    padding: .35rem .75rem;
+    background: var(--primary);
+    color: var(--theme);
+    font-size: .85rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+.coin-simulator button[data-stop] { background: var(--entry); color: var(--primary); }
+.coin-simulator button:disabled { opacity: .55; cursor: default; }
+.coin-simulator :is(summary, input, button):focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.coin-simulator progress { flex: 1 1 7rem; max-inline-size: 100%; accent-color: var(--primary); }
+.coin-simulator [hidden] { display: none; }
+.coin-simulator-results {
+    padding: .75rem .85rem;
+    border-radius: 7px;
+    background: var(--code-bg);
+}
+.coin-simulator-results p { margin: 0; font-size: .78rem; }
+.coin-simulator-results strong { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.coin-simulator-status { grid-column: 1 / -1; }
+.coin-simulator .coin-histogram { margin: 1.1rem 0 0; }
+.coin-simulator .coin-histogram figcaption { margin: 0; font-size: .9rem; font-weight: 700; }
+.coin-histogram-grid {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .15rem .45rem;
+    margin-top: .35rem;
+}
+.coin-histogram-counts, .coin-histogram-tosses {
+    display: flex;
+    justify-content: space-between;
+    color: var(--secondary);
+    font-size: .7rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+.coin-histogram-counts { flex-direction: column; text-align: right; }
+.coin-histogram-tosses, .coin-histogram-axis-label { grid-column: 2; }
+.coin-histogram-tosses:has(:only-child) { justify-content: center; }
+.coin-histogram-axis-label { text-align: center; }
+.coin-histogram-bars {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px;
+    min-height: 9rem;
+    border-block: 1px solid var(--border);
+    background: linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat;
+}
+.coin-histogram-bar {
+    display: flex;
+    align-items: end;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.coin-histogram-bar span {
+    width: 100%;
+    height: var(--bar-height);
+    border-radius: 3px 3px 0 0;
+    background: var(--primary);
+    background: light-dark(#2f66a1, #85b8ed);
+    opacity: .68;
+}
+.coin-histogram-bar:is(:hover, :focus-visible, [aria-pressed="true"]) span { opacity: 1; }
+.coin-histogram-detail { display: block; min-height: 1.25em; margin-top: .5rem; }
+.coin-histogram-note { display: block; margin-top: .25rem; }
+@media (max-width: 520px) {
+    .coin-simulator-fields, .coin-simulator-results { grid-template-columns: 1fr; }
+}
+</style>
+
+<script>
+(() => {
+    const panel = document.getElementById({{ $id }});
+    const form = panel.querySelector('form');
+    const sequence = form.elements.sequence;
+    const trials = form.elements.trials;
+    const start = form.querySelector('[type="submit"]');
+    const stop = form.querySelector('[data-stop]');
+    const progress = form.querySelector('progress');
+    const mean = form.querySelector('[data-mean]');
+    const exact = form.querySelector('[data-exact]');
+    const status = form.querySelector('[data-status]');
+    const histogram = form.querySelector('[data-histogram]');
+    const bars = histogram.querySelector('[data-bars]');
+    const countAxis = histogram.querySelector('[data-count-axis]');
+    const tossAxis = histogram.querySelector('[data-toss-axis]');
+    const binDetail = histogram.querySelector('[data-bin-detail]');
+    const histogramNote = histogram.querySelector('[data-histogram-note]');
+    const integer = new Intl.NumberFormat();
+    const decimal = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+    let run = null;
+
+    function readPattern() {
+        const pattern = sequence.value.toUpperCase().replace(/[\s,]+/g, '');
+        const valid = /^[HT]{1,16}$/.test(pattern);
+        sequence.setCustomValidity(valid ? '' : 'Enter 1–16 letters using H for heads and T for tails.');
+        return valid ? pattern : '';
+    }
+
+    function expectedTosses(pattern) {
+        // Include a contribution for each prefix that also ends the target sequence.
+        let expected = 0;
+        for (let length = 1; length <= pattern.length; length++) {
+            if (pattern.endsWith(pattern.slice(0, length))) expected += 2 ** length;
+        }
+        return expected;
+    }
+
+    function nextMatchTable(pattern) {
+        // Keep the longest matching suffix so overlapping attempts remain in play.
+        return Array.from({ length: pattern.length }, (_, matched) =>
+            ['H', 'T'].map(toss => {
+                const candidate = pattern.slice(0, matched) + toss;
+                let length = candidate.length;
+                while (!candidate.endsWith(pattern.slice(0, length))) length--;
+                return length;
+            })
+        ).flat();
+    }
+
+    function roundedStep(value) {
+        // Round up to 1, 2 or 5 times a power of ten for readable axis labels.
+        const power = 10 ** Math.floor(Math.log10(Math.max(1, value)));
+        return [1, 2, 5, 10].find(multiplier => multiplier * power >= value) * power;
+    }
+
+    function setAxisLabels(axis, values) {
+        axis.replaceChildren(...values.map(value => {
+            const label = document.createElement('span');
+            label.textContent = integer.format(value);
+            return label;
+        }));
+    }
+
+    function showHistogram(outcomes, average) {
+        const width = roundedStep(average / 3);
+        // Round the cutoff up to a complete interval so every bar has the same width.
+        const intervals = Array(Math.ceil(4 * average / width)).fill(0);
+        let firstBin = intervals.length - 1;
+        let lastBin = 0;
+        let plotted = 0;
+        for (const tosses of outcomes) {
+            const index = Math.floor((tosses - 1) / width);
+            if (index >= intervals.length) continue;
+            intervals[index]++;
+            firstBin = Math.min(firstBin, index);
+            lastBin = Math.max(lastBin, index);
+            plotted++;
+        }
+
+        const counts = intervals.slice(firstBin, lastBin + 1);
+        const first = firstBin * width + 1;
+        const last = (lastBin + 1) * width;
+        const peak = Math.max(...counts);
+        const half = roundedStep(peak / 2);
+        const top = 2 * half;
+        setAxisLabels(countAxis, [top, half, 0]);
+        setAxisLabels(tossAxis, first === last ? [first] : [first, last]);
+
+        const cutoff = intervals.length * width;
+        histogramNote.textContent = `Showing ${integer.format(plotted)} of ${integer.format(outcomes.length)} simulations. Outcomes above ${integer.format(cutoff)} tosses are outside the graph.`;
+        histogramNote.hidden = plotted === outcomes.length;
+
+        let selectedBar;
+        let defaultBar;
+        bars.replaceChildren(...counts.map((count, index) => {
+            const low = first + index * width;
+            const high = low + width - 1;
+            const range = low === high ? integer.format(low) : `${integer.format(low)}–${integer.format(high)}`;
+            const label = `${range} ${low === 1 && high === 1 ? 'toss' : 'tosses'} · ${integer.format(count)} ${count === 1 ? 'simulation' : 'simulations'}`;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'coin-histogram-bar';
+            button.setAttribute('aria-label', label);
+            button.setAttribute('aria-pressed', 'false');
+            const fill = document.createElement('span');
+            const height = count ? `max(1px, ${100 * count / top}%)` : '0px';
+            fill.style.setProperty('--bar-height', height);
+            button.append(fill);
+
+            button.addEventListener('click', () => {
+                selectedBar?.setAttribute('aria-pressed', 'false');
+                selectedBar = button;
+                button.setAttribute('aria-pressed', 'true');
+                binDetail.textContent = label;
+            });
+            if (count === peak && !defaultBar) defaultBar = button;
+            return button;
+        }));
+        histogram.hidden = false;
+        defaultBar.click();
+    }
+
+    function resetResult() {
+        const pattern = readPattern();
+        exact.textContent = pattern ? integer.format(expectedTosses(pattern)) : '—';
+        mean.textContent = '—';
+        status.hidden = true;
+        status.textContent = '';
+        histogram.hidden = true;
+    }
+
+    function finish(job, stopped) {
+        const restoreFocus = document.activeElement === stop;
+        run = null;
+        sequence.disabled = trials.disabled = start.disabled = false;
+        stop.hidden = progress.hidden = true;
+        if (stopped) {
+            status.textContent = `Stopped after ${integer.format(job.completed)} of ${integer.format(job.count)} simulations.`;
+        } else {
+            const average = job.total / job.count;
+            mean.textContent = decimal.format(average);
+            const label = job.count === 1 ? 'simulation' : 'simulations';
+            status.textContent = `${integer.format(job.count)} ${label} completed.`;
+            showHistogram(job.outcomes, average);
+        }
+        if (restoreFocus) start.focus({ preventScroll: true });
+    }
+
+    function advance(job) {
+        if (run !== job) return;
+        const end = performance.now() + 12;
+        // Yield regularly, even if a single trial takes a long time to finish.
+        do {
+            for (let i = 0; i < 4096 && job.completed < job.count; i++) {
+                if (job.bitsLeft === 0) {
+                    job.bits = Math.floor(Math.random() * 2 ** 32);
+                    job.bitsLeft = 32;
+                }
+                job.matched = job.next[job.matched * 2 + (job.bits & 1)];
+                job.bits >>>= 1;
+                job.bitsLeft--;
+                job.tosses++;
+
+                if (job.matched === job.length) {
+                    job.outcomes[job.completed] = job.tosses;
+                    job.total += job.tosses;
+                    job.completed++;
+                    job.matched = 0;
+                    job.tosses = 0;
+                }
+            }
+        } while (job.completed < job.count && performance.now() < end);
+
+        progress.value = job.completed;
+        if (job.completed === job.count) finish(job, false);
+        else setTimeout(() => advance(job), 0);
+    }
+
+    form.addEventListener('input', resetResult);
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        const pattern = readPattern();
+        const count = trials.valueAsNumber;
+        if (run || !form.reportValidity() || !pattern) return;
+
+        resetResult();
+        sequence.value = pattern;
+        const job = { count, length: pattern.length, next: nextMatchTable(pattern), outcomes: new Float64Array(count),
+            matched: 0, tosses: 0, total: 0, completed: 0, bits: 0, bitsLeft: 0 };
+        run = job;
+        sequence.disabled = trials.disabled = start.disabled = true;
+        stop.hidden = progress.hidden = status.hidden = false;
+        status.textContent = 'Running simulations…';
+        progress.max = count;
+        progress.value = 0;
+        stop.focus({ preventScroll: true });
+        setTimeout(() => advance(job), 0);
+    });
+
+    stop.addEventListener('click', () => {
+        if (run) finish(run, true);
+    });
+
+    resetResult();
+    form.hidden = false;
+})();
+</script>
